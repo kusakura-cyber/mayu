@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c1715">
+<title>眉ガイド</title>
+<style>
+/*
+VOICE: 静かな道具。鏡の前で片手がふさがっていても押せる、大きくて少ない言葉。
+IDEA: 化粧ポーチの中の「眉テンプレート」。顔の上に当てる透明な型。
+PICTURE: はじめの画面は、小鼻から目頭・黒目・目尻へ伸びる線で眉の形が決まる図。カメラ画面ではカメラ映像そのもの。
+COLOUR and TYPE: 明るいベージュと焦げ茶、差し色はくすんだローズ。カメラ上は半透明の焦げ茶の帯。文字は端末の日本語フォント。
+LAYOUT: はじめは図・説明・ボタンを一列。カメラ画面は全面映像、下に4つのボタン、設定は下から出るシート。
+*/
+:root{color-scheme:light dark;--bg:light-dark(#f4efe9,#1c1715);--ink:light-dark(#2f241f,#f1e8e1);--sub:light-dark(#6f6058,#b9aaa0);--acc:light-dark(#a8406f,#e486b0);--line:light-dark(#d9cdc2,#3a302b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+#start{position:fixed;inset:0;overflow-y:auto;padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.wrap{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-size:34px;line-height:1.1;margin:8px 0 0;font-weight:700;letter-spacing:.02em}
+.lead{margin:0;color:var(--sub)}
+.pic{background:light-dark(#fffaf5,#241d1a);border:1px solid var(--line);border-radius:20px;padding:12px}
+.pic svg{display:block;width:100%;height:auto}
+.rule{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px}
+.rule b{color:var(--acc);font-weight:700;margin-right:.4em}
+.big{min-height:60px;border:0;border-radius:16px;background:var(--acc);color:#fff;font-size:19px;font-weight:700;padding:0 20px}
+.big:focus-visible,.tb button:focus-visible,.row button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.prog{font-size:14px;color:var(--sub);display:flex;gap:10px;align-items:center}
+.bar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.note{font-size:13px;color:var(--sub);margin:0}
+#err{display:none;background:light-dark(#fbe3ea,#3b1f29);border-radius:12px;padding:12px 14px;font-size:15px}
+/* カメラ画面 */
+#cam{position:fixed;inset:0;background:#000;display:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+#msg{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);background:rgba(28,23,21,.78);color:#fff;padding:8px 16px;border-radius:999px;font-size:15px;white-space:nowrap;display:none}
+#help{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:48px;height:48px;border-radius:50%;border:0;background:rgba(28,23,21,.7);color:#fff;font-size:22px;font-weight:700}
+.tb{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:linear-gradient(transparent,rgba(20,16,14,.75) 30%)}
+.tb button{min-height:58px;border:0;border-radius:14px;background:rgba(40,33,30,.82);color:#fff;font-size:15px;font-weight:600;line-height:1.2;padding:6px 4px}
+.tb button.on{background:#f1e8e1;color:#2f241f}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:72%;overflow-y:auto;background:rgba(28,23,21,.97);color:#fff;border-radius:20px 20px 0 0;padding:14px max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));display:none}
+.sheet h2{font-size:18px;margin:2px 0 8px;display:flex;justify-content:space-between;align-items:center}
+.sheet h2 button{border:0;background:rgba(255,255,255,.14);border-radius:12px;min-height:44px;padding:0 16px;font-size:16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px;border-top:1px solid rgba(255,255,255,.12)}
+.row>span{flex:1}
+.row small{display:block;color:#bfb1a8;font-size:13px;line-height:1.35}
+.step{display:flex;align-items:center;gap:6px}
+.step button,.seg button{min-width:48px;min-height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.14);font-size:20px}
+.step output{min-width:2.6em;text-align:center;font-variant-numeric:tabular-nums}
+.seg{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.seg button{font-size:15px;padding:0 12px}
+.seg button.on{background:#f1e8e1;color:#2f241f}
+.sw{width:58px;height:34px;border-radius:17px;border:0;background:rgba(255,255,255,.2);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:#c9588a}.sw.on::after{left:28px}
+.dot{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.3);min-width:44px;min-height:44px;background-clip:content-box;padding:6px}
+.dot.on{border-color:#fff}
+.reset{margin-top:12px;width:100%;min-height:48px;border:0;border-radius:12px;background:rgba(255,255,255,.12);font-size:15px}
+.helptx p{margin:6px 0 10px;font-size:15px;color:#e9dfd8}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section id="start">
+  <div class="wrap">
+    <h1>眉ガイド</h1>
+    <p class="lead">内カメに顔を映すと、眉の形の線を重ねて出し続けます。剃るときは線の外側を、描くときは線の内側を。</p>
+    <div class="pic" aria-hidden="true">
+      <svg viewBox="0 28 400 200">
+        <defs><clipPath id="eye"><path d="M122 128 Q190 98 262 124 Q192 146 122 128Z"/></clipPath></defs>
+        <path d="M74 224 C78 206 94 198 108 203 C117 206 119 215 115 223" fill="none" stroke="#8b7568" stroke-width="3" stroke-linecap="round"/>
+        <path d="M122 128 Q190 98 262 124 Q192 146 122 128Z" fill="#fff"/>
+        <g clip-path="url(#eye)"><circle cx="196" cy="124" r="20" fill="#5a4136"/><circle cx="196" cy="124" r="8" fill="#1f1714"/></g>
+        <path d="M122 128 Q190 98 262 124 Q192 146 122 128Z" fill="none" stroke="#6f6058" stroke-width="2.5"/>
+        <path d="M106 72 Q160 60 236 56 Q296 52 336 96 Q292 86 252 88 Q170 94 108 98 Q98 85 106 72Z" fill="#6b4f43" opacity=".55"/>
+        <g stroke="#6b4f43" stroke-width="2" stroke-linecap="round" opacity=".6"><line x1="150" y1="98" x2="153" y2="105"/><line x1="200" y1="96" x2="202" y2="104"/><line x1="246" y1="95" x2="249" y2="102"/><line x1="170" y1="58" x2="168" y2="51"/></g>
+        <g stroke="#a8406f" stroke-width="2" stroke-dasharray="6 5" fill="none">
+          <line x1="110" y1="204" x2="110" y2="42"/><line x1="110" y1="204" x2="310" y2="50"/><line x1="110" y1="204" x2="356" y2="74"/>
+        </g>
+        <path d="M110 92 Q103 82 110 72 Q200 64 296 64 Q312 75 323 92 Q310 83 296 80 Q200 88 110 92Z" fill="none" stroke="#a8406f" stroke-width="2.5" stroke-linejoin="round"/>
+        <g fill="#a8406f"><circle cx="110" cy="204" r="5"/><circle cx="216" cy="124" r="4"/><circle cx="262" cy="124" r="4"/><circle cx="110" cy="82" r="4"/><circle cx="296" cy="64" r="4"/><circle cx="323" cy="92" r="4"/></g>
+        <g font-size="15" font-weight="700" fill="#2f241f"><text x="56" y="86">眉頭</text><text x="246" y="52">眉山</text><text x="332" y="104">眉尻</text><text x="34" y="216">小鼻</text></g>
+      </svg>
+    </div>
+    <ul class="rule">
+      <li><b>眉頭</b>小鼻の真上（目頭の上にも変えられます）</li>
+      <li><b>眉山</b>小鼻と黒目の外側を結んだ線の先</li>
+      <li><b>眉尻</b>小鼻と目尻を結んだ線の先。高さは眉頭の下とそろえる</li>
+    </ul>
+    <div class="prog"><span id="ptx">準備しています…</span><div class="bar"><i id="pbar"></i></div></div>
+    <button class="big" id="go">カメラをひらく</button>
+    <div id="err"></div>
+    <p class="note">映像はこのスマホの中だけで使い、どこにも送りません。線は顔の目と鼻の位置から計算するので、手やカミソリで眉が隠れても出続けます。</p>
+  </div>
+</section>
+
+<section id="cam">
+  <canvas id="cv"></canvas>
+  <div id="msg"></div>
+  <button id="help" aria-label="使い方">?</button>
+  <div class="tb">
+    <button id="bZoom">アップ</button>
+    <button id="bLock">形を<br>固定</button>
+    <button id="bShow">表示</button>
+    <button id="bAdj">調整</button>
+  </div>
+  <div class="sheet" id="sShow">
+    <h2>表示<button data-close>とじる</button></h2>
+    <div class="row"><span>補助線<small>小鼻から伸びる3本の線</small></span><button class="sw" data-sw="aux" aria-label="補助線"></button></div>
+    <div class="row"><span>中心線<small>顔のまんなかの縦の線</small></span><button class="sw" data-sw="center" aria-label="中心線"></button></div>
+    <div class="row"><span>高さの線<small>左右の眉頭の下を結ぶ横の線</small></span><button class="sw" data-sw="level" aria-label="高さの線"></button></div>
+    <div class="row"><span>名前<small>眉頭・眉山・眉尻の文字</small></span><button class="sw" data-sw="names" aria-label="名前"></button></div>
+    <div class="row"><span>形をうすく塗る<small>描くときに埋める場所が見やすくなります</small></span><button class="sw" data-sw="fill" aria-label="形をうすく塗る"></button></div>
+    <div class="row"><span>線の色</span><div class="seg" id="colors"></div></div>
+  </div>
+  <div class="sheet" id="sAdj">
+    <h2>調整<button data-close>とじる</button></h2>
+    <div class="row"><span>眉頭の位置</span><div class="seg" id="head"><button data-v="ala">小鼻の上</button><button data-v="inner">目頭の上</button></div></div>
+    <div class="row"><span>太さ</span><div class="step" data-k="thick"><button>−</button><output></output><button>＋</button></div></div>
+    <div class="row"><span>眉山の高さ</span><div class="step" data-k="archUp"><button>−</button><output></output><button>＋</button></div></div>
+    <div class="row"><span>眉尻の高さ</span><div class="step" data-k="tailUp"><button>−</button><output></output><button>＋</button></div></div>
+    <div class="row"><span>眉尻の長さ</span><div class="step" data-k="tailLen"><button>−</button><output></output><button>＋</button></div></div>
+    <div class="row"><span>全体の高さ</span><div class="step" data-k="shift"><button>−</button><output></output><button>＋</button></div></div>
+    <button class="reset" id="reset">調整をもとにもどす</button>
+  </div>
+  <div class="sheet helptx" id="sHelp">
+    <h2>使い方<button data-close>とじる</button></h2>
+    <p>スマホを顔の正面に持って、顔をまっすぐ向けると線が安定します。</p>
+    <p><b>アップ</b>…眉のまわりを大きく映します。顔が動いてもついていきます。</p>
+    <p><b>形を固定</b>…いまの形のまま止めます。顔が動けば線もいっしょに動きます。剃っている途中で手が目にかかって線がゆれるときに。</p>
+    <p><b>調整</b>…太さや眉山・眉尻の高さを変えられます。左右は同じだけ変わります。調整はこのスマホに覚えておきます。</p>
+    <p>線は目安です。生まれつきの眉の流れと合わないところは、自分の好きな形を優先してください。</p>
+  </div>
+</section>
+
+<script type="module">
+import {FaceLandmarker} from './lib/vision_bundle.mjs';
+{
+const $=id=>document.getElementById(id);
+const DEF={thick:0,archUp:0,tailUp:0,tailLen:0,shift:0,head:'ala',aux:true,center:true,level:false,names:true,fill:false,color:'#ffffff',zoom:false};
+const LIM={thick:[-5,6],archUp:[-6,6],tailUp:[-6,6],tailLen:[-6,6],shift:[-6,6]};
+const COLORS=['#ffffff','#6fe3ff','#ff8fd0','#ffe66b'];
+let st={...DEF};
+try{Object.assign(st,JSON.parse(localStorage.getItem('mayu-guide')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('mayu-guide',JSON.stringify(st))}catch(e){}};
+
+/* ---- 準備（ライブラリとモデルを読みこむ） ---- */
+const FILES=[['lib/wasm/vision_wasm_internal.wasm',14665716],['model/face_landmarker.task',3758596]];
+const TOTAL=FILES.reduce((a,f)=>a+f[1],0);let got=0;
+const showProg=()=>{const p=Math.min(1,got/TOTAL);$('pbar').style.width=(p*100).toFixed(1)+'%';$('ptx').textContent=p<1?`準備中 ${(got/1e6).toFixed(1)} / ${(TOTAL/1e6).toFixed(1)} MB`:'準備できました'};
+async function grab(url){const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);
+  if(!r.body){const b=new Uint8Array(await r.arrayBuffer());got+=b.length;showProg();return b}
+  const rd=r.body.getReader(),parts=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;got+=value.length;showProg()}
+  const out=new Uint8Array(n);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out}
+let fl=null;
+const ready=(async()=>{
+  const [wasm,model]=await Promise.all(FILES.map(f=>grab(f[0])));
+  const fs={wasmLoaderPath:new URL('lib/wasm/vision_wasm_internal.js',location.href).href,wasmBinaryPath:URL.createObjectURL(new Blob([wasm],{type:'application/wasm'}))};
+  const opt=d=>({baseOptions:{modelAssetBuffer:model,delegate:d},runningMode:'VIDEO',numFaces:1,minFaceDetectionConfidence:.4,minTrackingConfidence:.4});
+  try{fl=await FaceLandmarker.createFromOptions(fs,opt('GPU'))}catch(e){fl=await FaceLandmarker.createFromOptions(fs,opt('CPU'))}
+  got=TOTAL;showProg();
+})();
+ready.catch(e=>{showErr('準備に失敗しました。電波のよいところで、ページを読みこみ直してください。（'+e.message+'）')});
+function showErr(t){const el=$('err');el.textContent=t;el.style.display='block'}
+
+/* ---- カメラ ---- */
+const video=document.createElement('video');video.playsInline=true;video.muted=true;video.setAttribute('playsinline','');
+const cv=$('cv'),g=cv.getContext('2d');
+let wl=null;const awake=async()=>{try{wl=await navigator.wakeLock?.request('screen')}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&running){awake();video.play().catch(()=>{})}});
+let running=false;
+$('go').addEventListener('click',async()=>{
+  $('err').style.display='none';
+  if(!navigator.mediaDevices?.getUserMedia){showErr('このブラウザではカメラが使えません。Chromeで開いてください。');return}
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
+    video.srcObject=s;await video.play();
+  }catch(e){showErr('カメラが使えませんでした。Chromeのアドレス欄の左のマークから、このサイトのカメラを「許可」にしてください。');return}
+  $('start').style.display='none';$('cam').style.display='block';running=true;awake();resize();
+  if(!fl)msg('準備中…');
+  requestAnimationFrame(loop);
+});
+
+/* ---- 顔の目印 ---- */
+const SIDES=[ // A: 画像の左側（本人の右眉） B: 画像の右側（本人の左眉）
+  {ic:133,oc:33,ala:129,ring:[469,470,471,472],up:[70,63,105,66,107],lo:[46,53,52,65,55]},
+  {ic:362,oc:263,ala:358,ring:[474,475,476,477],up:[300,293,334,296,336],lo:[276,283,282,295,285]}];
+let lm=null,frame=null,base=null,lockBase=null,locked=false,lastSeen=-1e9,lastVT=-1,vw=0,vh=0;
+const sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y}),len=a=>Math.hypot(a.x,a.y);
+function makeFrame(P){
+  const O={x:(P[133].x+P[362].x)/2,y:(P[133].y+P[362].y)/2};
+  const d1=sub(P[263],P[33]),d2=sub(P[362],P[133]),d3=sub(P[454],P[234]);
+  let ex={x:d1.x/len(d1)+d2.x/len(d2)+d3.x/len(d3),y:d1.y/len(d1)+d2.y/len(d2)+d3.y/len(d3)};const l=len(ex);ex={x:ex.x/l,y:ex.y/l};
+  return {O,ex,ey:{x:-ex.y,y:ex.x},s:len(d1)}}
+const toL=(F,p)=>{const d=sub(p,F.O);return {u:(d.x*F.ex.x+d.y*F.ex.y)/F.s,v:(d.x*F.ey.x+d.y*F.ey.y)/F.s}};
+const toI=(F,q)=>({x:F.O.x+(F.ex.x*q.u+F.ey.x*q.v)*F.s,y:F.O.y+(F.ex.y*q.u+F.ey.y*q.v)*F.s});
+function poly(pts){const a=[...pts].sort((p,q)=>p.u-q.u);return u=>{let i=0;while(i<a.length-2&&u>a[i+1].u)i++;const p=a[i],q=a[i+1],t=(u-p.u)/((q.u-p.u)||1e-6);return p.v+(q.v-p.v)*t}}
+function makeBase(P,F){
+  return SIDES.map(S=>{
+    const L=i=>toL(F,P[i]);
+    const a=L(S.ala),ic=L(S.ic),oc=L(S.oc);
+    let io=null,best=-1;for(const r of S.ring){const q=L(r),d=Math.abs(q.u-ic.u);if(d>best){best=d;io=q}}
+    const U=poly(S.up.map(L)),Lo=poly(S.lo.map(L)),M=u=>(U(u)+Lo(u))/2;
+    const head={};for(const [k,u] of [['ala',a.u],['inner',ic.u]])head[k]={u,top:U(u),bot:Lo(u)};
+    const da=sub2(io,a);let t0=1,t1=8;for(let i=0;i<30;i++){const t=(t0+t1)/2,q=add2(a,da,t);if(q.v-M(q.u)>0)t0=t;else t1=t}
+    const ac=add2(a,da,(t0+t1)/2);
+    return {a,ic,oc,io,head,acv:ac.v,dt:sub2(oc,a),da}})}
+const sub2=(p,q)=>({u:p.u-q.u,v:p.v-q.v}),add2=(a,d,t)=>({u:a.u+d.u*t,v:a.v+d.v*t});
+function blendBase(o,n,k){const f=(x,y)=>typeof x==='number'?x+(y-x)*k:Object.fromEntries(Object.keys(x).map(key=>[key,f(x[key],y[key])]));return o.map((s,i)=>f(s,n[i]))}
+function shape(B){ // 調整を当てて最終の点を出す（顔の座標）
+  const st1=.012;return B.map(b=>{
+    const h=b.head[st.head]||b.head.ala;const sh=-st.shift*st1;
+    const th0=Math.max(.02,h.bot-h.top),th=th0*(1+st.thick*.1);const hc=(h.top+h.bot)/2+sh;
+    const HT={u:h.u,v:hc-th/2},HB={u:h.u,v:hc+th/2};
+    const onRay=(d,v)=>{const t=(v-b.a.v)/(Math.abs(d.v)>1e-4?d.v:-1e-4);return {t,p:add2(b.a,d,t)}};
+    const ta=th*.42;const AT=onRay(b.da,b.acv+sh-st.archUp*st1-ta).p,AB={u:AT.u,v:AT.v+2*ta}; // 眉山の上の点が補助線の上に乗る
+    const T0=onRay(b.dt,HB.v-st.tailUp*st1);const T=add2(b.a,b.dt,T0.t*(1+st.tailLen*.03));
+    return {HT,HB,AT,AB,T,th,a:b.a,io:b.io,oc:b.oc}})}
+
+/* ---- 表示の位置（鏡写し・アップ） ---- */
+let W=0,H=0,dpr=1,view=null;
+function resize(){dpr=Math.min(2,window.devicePixelRatio||1);W=Math.round(cv.clientWidth*dpr);H=Math.round(cv.clientHeight*dpr);cv.width=W;cv.height=H}
+addEventListener('resize',resize);
+function targetView(){
+  const k0=Math.max(W/vw,H/vh);let cx=vw/2,cy=vh/2,k=k0;
+  if(st.zoom&&frame){const c=toI(frame,{u:0,v:-.32});k=Math.max(k0,W/(1.45*frame.s));cx=c.x;cy=c.y}
+  const hw=W/2/k,hh=H/2/k;cx=Math.min(Math.max(cx,hw),vw-hw);cy=Math.min(Math.max(cy,hh),vh-hh);return {cx,cy,k}}
+const toC=p=>({x:W/2-(p.x-view.cx)*view.k,y:H/2+(p.y-view.cy)*view.k});
+
+/* ---- くりかえし ---- */
+function loop(t){
+  if(!running)return;requestAnimationFrame(loop);
+  if(video.readyState<2||!video.videoWidth)return;
+  if(vw!==video.videoWidth||vh!==video.videoHeight){vw=video.videoWidth;vh=video.videoHeight;view=null}
+  if(fl&&video.currentTime!==lastVT){lastVT=video.currentTime;
+    let r=null;try{r=fl.detectForVideo(video,performance.now())}catch(e){}
+    const raw=r?.faceLandmarks?.[0];
+    if(raw){
+      const P=raw.map(p=>({x:p.x*vw,y:p.y*vh}));
+      if(!lm||t-lastSeen>500)lm=P;else{const s=frame?frame.s:100;for(let i=0;i<P.length;i++){const d=Math.hypot(P[i].x-lm[i].x,P[i].y-lm[i].y)/s,k=Math.min(1,.3+d*9);lm[i].x+=(P[i].x-lm[i].x)*k;lm[i].y+=(P[i].y-lm[i].y)*k}}
+      frame=makeFrame(lm);const nb=makeBase(lm,frame);base=base&&t-lastSeen<=500?blendBase(base,nb,.2):nb;lastSeen=t;
+    }
+  }
+  const tv=targetView();if(!view)view=tv;else for(const k of ['cx','cy','k'])view[k]+=(tv[k]-view[k])*.18;
+  draw(t);
+}
+function draw(t){
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);
+  g.setTransform(-view.k,0,0,view.k,W/2+view.cx*view.k,H/2-view.cy*view.k);g.drawImage(video,0,0,vw,vh);g.setTransform(1,0,0,1,0,0);
+  const lost=t-lastSeen>600;
+  if(!fl)msg('準備中…');else if(!frame)msg('顔を画面に入れてください');else if(lost)msg(locked?'顔が見えません（形は固定中）':'顔が見えません');else msg('');
+  const B=locked?lockBase:base;if(!frame||!B)return;
+  g.globalAlpha=lost?.35:1;
+  const F=frame,c=q=>toC(toI(F,q)),lw=2*dpr,col=st.color,SH=shape(B);
+  const stroke=(path,w,dash)=>{g.setLineDash(dash?dash.map(x=>x*dpr):[]);g.lineWidth=w+2.5*dpr;g.strokeStyle='rgba(0,0,0,.5)';g.stroke(path);g.lineWidth=w;g.strokeStyle=col;g.stroke(path)};
+  if(st.center){const p=new Path2D(),a=c({u:0,v:-.95}),b=c({u:0,v:1.3});p.moveTo(a.x,a.y);p.lineTo(b.x,b.y);g.globalAlpha*=.7;stroke(p,lw*.7,[8,6]);g.globalAlpha=lost?.35:1}
+  if(st.level){const v=(SH[0].HB.v+SH[1].HB.v)/2,p=new Path2D(),a=c({u:SH[0].T.u-.15,v}),b=c({u:SH[1].T.u+.15,v});p.moveTo(a.x,a.y);p.lineTo(b.x,b.y);g.globalAlpha*=.7;stroke(p,lw*.7,[8,6]);g.globalAlpha=lost?.35:1}
+  for(const s of SH){
+    if(st.aux){const p=new Path2D(),A=c(s.a);
+      for(const q of [{u:s.HB.u,v:s.HT.v-s.th*.8},s.AT,s.T]){const ext=add2(s.a,sub2(q,s.a),1.12),e=c(ext);p.moveTo(A.x,A.y);p.lineTo(e.x,e.y)}
+      g.globalAlpha*=.65;stroke(p,lw*.6,[5,5]);g.globalAlpha=lost?.35:1;
+      for(const q of [s.a,s.io,s.oc])dot(c(q),3*dpr,col)}
+    const up=s.th, P=k=>c(k);
+    const mid=(p,q,dv,du=0)=>c({u:(p.u+q.u)/2+du,v:(p.v+q.v)/2+dv});
+    const inward=s.HT.u<0?.25*up:-.25*up; // 眉頭の丸み：顔の中心側へ
+    const HT=P(s.HT),HB=P(s.HB),AT=P(s.AT),AB=P(s.AB),T=P(s.T);
+    const q1=mid(s.HB,s.HT,0,inward),q2=mid(s.HT,s.AT,-.12*up),q3=mid(s.AT,s.T,-.22*up),q4=mid(s.T,s.AB,-.08*up),q5=mid(s.AB,s.HB,.04*up);
+    const p=new Path2D();p.moveTo(HB.x,HB.y);p.quadraticCurveTo(q1.x,q1.y,HT.x,HT.y);p.quadraticCurveTo(q2.x,q2.y,AT.x,AT.y);p.quadraticCurveTo(q3.x,q3.y,T.x,T.y);p.quadraticCurveTo(q4.x,q4.y,AB.x,AB.y);p.quadraticCurveTo(q5.x,q5.y,HB.x,HB.y);p.closePath();
+    if(st.fill){g.save();g.globalAlpha*=.22;g.fillStyle=col;g.fill(p);g.restore()}
+    stroke(p,lw);
+    const hm=c({u:s.HT.u,v:(s.HT.v+s.HB.v)/2});
+    dot(hm,3.5*dpr,col);dot(AT,3.5*dpr,col);dot(T,3.5*dpr,col);
+    if(st.names){const side=s.HT.u<0?1:-1; // 画面では鏡写しなので、本人の右眉（u<0）は画面の右側
+      label('眉頭',hm,side*-1,0);label('眉山',AT,0,-1);label('眉尻',T,side,0)}
+  }
+  g.globalAlpha=1;
+}
+function dot(p,r,col){g.beginPath();g.arc(p.x,p.y,r+1.5*dpr,0,7);g.fillStyle='rgba(0,0,0,.5)';g.fill();g.beginPath();g.arc(p.x,p.y,r,0,7);g.fillStyle=col;g.fill()}
+function label(tx,p,dx,dy){const fs=13*dpr;g.font=`700 ${fs}px system-ui,sans-serif`;const w=g.measureText(tx).width;
+  let x=p.x+dx*(10*dpr+w/2)-w/2,y=p.y+dy*(14*dpr)+fs*.35;if(dx===0&&dy<0)y=p.y-12*dpr;
+  g.lineWidth=3*dpr;g.strokeStyle='rgba(0,0,0,.6)';g.setLineDash([]);g.strokeText(tx,x,y);g.fillStyle='#fff';g.fillText(tx,x,y)}
+let lastMsg=null;function msg(t){if(t===lastMsg)return;lastMsg=t;const m=$('msg');m.textContent=t;m.style.display=t?'block':'none'}
+
+/* ---- ボタンとシート ---- */
+const sheets=['sShow','sAdj','sHelp'];
+const openSheet=id=>{for(const s of sheets)$(s).style.display=s===id&&$(s).style.display!=='block'?'block':'none'};
+$('bShow').onclick=()=>openSheet('sShow');$('bAdj').onclick=()=>openSheet('sAdj');$('help').onclick=()=>openSheet('sHelp');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>openSheet(null));
+$('bZoom').onclick=()=>{st.zoom=!st.zoom;save();sync()};
+$('bLock').onclick=()=>{if(!locked&&!base)return;locked=!locked;if(locked)lockBase=JSON.parse(JSON.stringify(base));sync()};
+document.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const k=b.dataset.sw;st[k]=!st[k];save();sync()});
+$('colors').innerHTML=COLORS.map(c=>`<button class="dot" data-c="${c}" style="background-color:${c}" aria-label="${c}"></button>`).join('');
+$('colors').onclick=e=>{const c=e.target.closest('[data-c]');if(c){st.color=c.dataset.c;save();sync()}};
+$('head').onclick=e=>{const b=e.target.closest('[data-v]');if(b){st.head=b.dataset.v;save();sync()}};
+document.querySelectorAll('.step').forEach(el=>{const k=el.dataset.k,[mi,ma]=LIM[k];const [m,,p]=el.children;
+  m.onclick=()=>{st[k]=Math.max(mi,st[k]-1);save();sync()};p.onclick=()=>{st[k]=Math.min(ma,st[k]+1);save();sync()}});
+$('reset').onclick=()=>{for(const k of Object.keys(LIM))st[k]=0;st.head='ala';save();sync()};
+function sync(){
+  $('bZoom').classList.toggle('on',st.zoom);$('bLock').classList.toggle('on',locked);$('bLock').innerHTML=locked?'固定中<br>（解除）':'形を<br>固定';
+  document.querySelectorAll('[data-sw]').forEach(b=>{b.classList.toggle('on',!!st[b.dataset.sw]);b.setAttribute('aria-pressed',!!st[b.dataset.sw])});
+  document.querySelectorAll('#colors [data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===st.color));
+  document.querySelectorAll('#head [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===st.head));
+  document.querySelectorAll('.step').forEach(el=>{const v=st[el.dataset.k];el.querySelector('output').textContent=v>0?'+'+v:String(v)});
+}
+sync();
+window.__mayu={get st(){return st},get base(){return base},get frame(){return frame},get ready(){return !!fl}};
+}
+</script>
+</body>
+</html>
